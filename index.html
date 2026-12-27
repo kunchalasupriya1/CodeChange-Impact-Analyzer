@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Compare code versions, detect changed functions, and discover possible impact areas.">
+  <title>CodeScope — Code Change Impact Analyzer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="CodeScope home">
+        <span class="brand-mark">&lt;/&gt;</span>
+        <span>Code<span class="brand-light">Scope</span></span>
+        <span class="version">BETA</span>
+      </a>
+      <div class="top-actions">
+        <span class="status"><span class="status-dot"></span> Local analysis</span>
+        <button class="button button-quiet" id="sampleBtn" type="button">Load sample</button>
+        <button class="button button-primary" id="analyzeBtn" type="button"><span>▶</span> Analyze changes</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">DEVELOPER TOOLKIT / CHANGE ANALYSIS</p>
+          <h1>Understand what changed.<br><span>Discover what might break.</span></h1>
+          <p class="intro-copy">Compare two versions of your code and identify changed functions, additions, removals, and possible downstream impact.</p>
+        </div>
+        <div class="intro-chip"><span class="chip-icon">✳</span><span>Runs entirely in your browser</span></div>
+      </section>
+
+      <section class="workspace">
+        <div class="section-heading">
+          <div>
+            <h2>Code comparison</h2>
+            <p>Paste the previous and updated versions below.</p>
+          </div>
+          <label class="language-select">Language
+            <select id="languageSelect" aria-label="Programming language">
+              <option value="javascript">JavaScript</option>
+              <option value="python">Python</option>
+              <option value="java">Java</option>
+              <option value="generic">Generic / Other</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="editor-grid">
+          <article class="editor-card">
+            <div class="editor-header">
+              <div class="editor-title"><span class="file-icon old-icon">▤</span><div><strong>Previous version</strong><small>BASE VERSION</small></div></div>
+              <span class="editor-tag">OLD</span>
+            </div>
+            <div class="editor-body">
+              <div class="line-gutter" id="oldGutter">1</div>
+              <textarea id="oldCode" spellcheck="false" aria-label="Previous version code" placeholder="Paste your previous code here..."></textarea>
+            </div>
+            <div class="editor-footer"><span id="oldLineCount">0 lines</span><button class="text-button" id="clearOldBtn" type="button">Clear</button></div>
+          </article>
+
+          <article class="editor-card">
+            <div class="editor-header">
+              <div class="editor-title"><span class="file-icon new-icon">▤</span><div><strong>Updated version</strong><small>NEW VERSION</small></div></div>
+              <span class="editor-tag tag-new">NEW</span>
+            </div>
+            <div class="editor-body">
+              <div class="line-gutter" id="newGutter">1</div>
+              <textarea id="newCode" spellcheck="false" aria-label="Updated version code" placeholder="Paste your updated code here..."></textarea>
+            </div>
+            <div class="editor-footer"><span id="newLineCount">0 lines</span><button class="text-button" id="clearNewBtn" type="button">Clear</button></div>
+          </article>
+        </div>
+
+        <div class="action-row">
+          <div class="legend">
+            <span><i class="legend-dot added"></i> Added</span>
+            <span><i class="legend-dot removed"></i> Removed</span>
+            <span><i class="legend-dot changed"></i> Modified function</span>
+          </div>
+          <span class="shortcut-hint">Tip: use the sample to explore the analyzer</span>
+        </div>
+      </section>
+
+      <section class="results-section" id="resultsSection" aria-live="polite">
+        <div class="section-heading results-heading">
+          <div><h2>Analysis results</h2><p id="resultSubtitle">Your code insights will appear here after analysis.</p></div>
+          <button class="button button-outline" id="downloadBtn" type="button" disabled>↓ Export report</button>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">⌁</div>
+          <strong>Ready when you are</strong>
+          <p>Enter both code versions and select <b>Analyze changes</b> to see the results.</p>
+        </div>
+
+        <div id="resultsContent" class="hidden">
+          <div class="stats-grid">
+            <div class="stat-card"><span class="stat-label">ADDED LINES</span><strong class="stat-value green" id="addedCount">0</strong><span class="stat-note">Present in updated version</span></div>
+            <div class="stat-card"><span class="stat-label">REMOVED LINES</span><strong class="stat-value red" id="removedCount">0</strong><span class="stat-note">Present in previous version</span></div>
+            <div class="stat-card"><span class="stat-label">CHANGED FUNCTIONS</span><strong class="stat-value purple" id="changedCount">0</strong><span class="stat-note">Detected by function signature</span></div>
+            <div class="stat-card"><span class="stat-label">POSSIBLE IMPACTS</span><strong class="stat-value amber" id="impactCount">0</strong><span class="stat-note">References to changed functions</span></div>
+          </div>
+
+          <div class="result-grid">
+            <article class="result-card">
+              <div class="result-card-heading"><div><span class="mini-icon">⌘</span><h3>Function changes</h3></div><span class="count-pill" id="functionPill">0 detected</span></div>
+              <div id="functionResults" class="result-list"><p class="muted">No function changes detected.</p></div>
+            </article>
+            <article class="result-card">
+              <div class="result-card-heading"><div><span class="mini-icon impact-icon">↗</span><h3>Potential impact areas</h3></div><span class="count-pill warning-pill" id="impactPill">0 found</span></div>
+              <div id="impactResults" class="result-list"><p class="muted">No possible impacts detected.</p></div>
+            </article>
+          </div>
+
+          <article class="result-card diff-card">
+            <div class="result-card-heading"><div><span class="mini-icon">≋</span><h3>Line-level changes</h3></div><span class="count-pill" id="diffPill">0 changes</span></div>
+            <div id="diffResults" class="diff-list"></div>
+          </article>
+          <p class="disclaimer">Impact results are heuristic suggestions based on function names and text references. Review the code and run your test suite before merging changes.</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>CodeScope <span class="footer-muted">· A lightweight code change analysis tool</span></span>
+        <span>Built with HTML, CSS &amp; JavaScript</span>
+      </footer>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
